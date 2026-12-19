@@ -103,7 +103,7 @@ luacheck .
 busted
 ```
 
-`scripts/deploy.sh` copies the plugin to a Kindle mounted as a drive. Devices that connect over MTP need a manual copy to `koreader/plugins/`.
+`scripts/deploy.sh` copies the plugin to a Kindle mounted as a drive (default `/run/media/$USER/Kindle`; set `KINDLE_ROOT` for another mount point). Devices that connect over MTP need a manual copy to `koreader/plugins/`.
 
 Business logic lives in pure Lua modules with injected clock, filesystem and transport (`api/`, `loans/`, `epub/`, `storage/`, `books/`), and `main.lua` is the KOReader shell. Code, comments and commits are in English; only the UI is in Portuguese.
 

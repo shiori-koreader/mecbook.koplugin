@@ -1,8 +1,9 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/sh
+set -eu
 src="$(cd "$(dirname "$0")/.." && pwd)/mecbook.koplugin"
-dest="/d/koreader/plugins/mecbook.koplugin"
-[ -d /d/koreader/plugins ] || { echo "Kindle not mounted at /d/" >&2; exit 1; }
+root="${KINDLE_ROOT:-/run/media/${USER:-$(id -un)}/Kindle}"
+dest="$root/koreader/plugins/mecbook.koplugin"
+[ -d "$root/koreader/plugins" ] || { echo "Kindle not mounted at $root (set KINDLE_ROOT)" >&2; exit 1; }
 rm -rf "$dest"
 cp -r "$src" "$dest"
 rm -f "$dest/mecbook_tokens.lua.sample"

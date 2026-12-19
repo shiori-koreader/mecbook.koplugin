@@ -103,7 +103,7 @@ luacheck .
 busted
 ```
 
-`scripts/deploy.sh` copia o plugin para um Kindle montado como unidade. Aparelhos que conectam por MTP precisam de cópia manual para `koreader/plugins/`.
+`scripts/deploy.sh` copia o plugin para um Kindle montado como unidade (padrão `/run/media/$USER/Kindle`; para outro ponto de montagem, defina `KINDLE_ROOT`). Aparelhos que conectam por MTP precisam de cópia manual para `koreader/plugins/`.
 
 A lógica de negócio fica em módulos Lua puros, com relógio, sistema de arquivos e transporte injetados (`api/`, `loans/`, `epub/`, `storage/`, `books/`), e o `main.lua` é a camada do KOReader. O código, os comentários e os commits ficam em inglês; só a interface é em português.
 
