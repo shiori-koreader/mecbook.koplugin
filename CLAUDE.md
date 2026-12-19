@@ -16,18 +16,18 @@ Repository: `shiori-koreader/mecbook.koplugin` (public). License: MIT.
 - Device: jailbroken Kindle with KOReader (installed via KPM); grayscale e-ink, 300 PPI. Check the device's KOReader version (Help → About) before relying on newer APIs.
 - KOReader runs LuaJIT (Lua 5.1 semantics).
 - The primary user is non-technical: keep the UI simple and friendly. The device may stay awake for long periods (no cover, so it does not sleep when "closed").
-- Dev machine: Windows with Git Bash. Over USB the Kindle mounts as `D:` (`/d/`); plugins go to `/d/koreader/plugins/`.
+- Dev machine: Fedora. The Kindle mounts at `/run/media/$USER/Kindle`; `scripts/deploy.sh` copies the plugin there (override with `KINDLE_ROOT`).
 
 ## Prior art to reuse
 
-`luizcorreia/meclivros.koplugin` (MIT, Copyright (c) 2026 Luiz Correia). Clone it for reference. Reusing its code is allowed; keep its copyright notice in our LICENSE alongside ours.
+`luizcorreia/meclivros.koplugin` (MIT, Copyright (c) 2026 Luiz Correia). Reusing its code is allowed; keep its copyright notice in our LICENSE alongside ours.
 
 What it already figured out:
 - Auth: JWT sent as `Authorization: Bearer <token>` to the Next.js proxy under `/api/backend/*`. Refresh via `POST /api/auth/refresh` with cookie `refresh_token=<value>` (valid ~30 days, renewed on use). New token may come in the JSON body or in `Set-Cookie: auth_token=...`; the refresh token may rotate.
 - Tokens come from the browser cookies `auth_token` and `refresh_token` (DevTools). There is no username/password login (gov.br is OAuth/OIDC).
 - Endpoints: `GET auth/me`, `GET books/search?query=&page=&limit=`, `GET books/:id`, `GET books/:id/manifest`, `GET rentals?status=active`, `POST rentals/checkout {bookId}`, `POST rentals/:id/extend`, `POST rentals/:id/return`.
 - Content: no DRM. The web reader uses a Readium/WebPub manifest; `selfHref` contains `/webpub/<base64>/manifest.json`, and resources are served authenticated at `/epub-proxy/webpub/<base64>/<href>`. `epubbuilder.lua` downloads `readingOrder` + `resources` and synthesizes `container.xml`, `content.opf` (OPF 3), `nav.xhtml` and `toc.ncx`, then zips with `ffi/archiver`.
-- Rental fields it uses: `id`, `book_id`, `book_title`, `days_remaining`, `can_extend`. The exact due-date field is unknown: confirm on the first real call and record a redacted fixture.
+- Rental fields it uses: `id`, `book_id`, `book_title`, `days_remaining`, `can_extend`. The due-date field name is still unconfirmed: `loans/rentals.lua` tries the likely date fields and falls back to `days_remaining`.
 
 What we do differently: books are deleted when the loan ends, strict request budget, honest failure on blocks, disclaimers, progress preservation, testable architecture. Drop its public-domain search: it fires one detail request per search result.
 
@@ -63,7 +63,7 @@ Pure Lua core, thin KOReader shell:
 ```
 mecbook.koplugin/   # the shippable plugin folder (_meta.lua, main.lua, modules)
 spec/               # busted tests + fixtures (redacted real responses)
-scripts/deploy.sh   # copies mecbook.koplugin/ to /d/koreader/plugins/
+scripts/deploy.sh   # copies mecbook.koplugin/ to $KINDLE_ROOT/koreader/plugins/
 .luacheckrc
 README.md  LICENSE  .gitignore
 ```
@@ -75,20 +75,10 @@ README.md  LICENSE  .gitignore
 - busted for unit tests, luacheck for lint. Run both after every change.
 - Fixtures for every API shape; never hit the real API in tests.
 - Priority test targets: expiry decisions (boundaries, timezone, clock), sync with server state, 401 refresh / 403 stop / backoff, deterministic EPUB (build twice, compare bytes), metadata archive/restore.
-- Plan a GitHub Actions workflow (luacheck + busted on LuaJIT). The org may later host a reusable workflow in `shiori-koreader/.github`.
-
-## Suggested order
-
-1. Repo skeleton, LICENSE (MIT, both copyrights), README with disclaimer, luacheck + busted setup.
-2. Pure modules with tests: loan/expiry logic, storage paths, deterministic EPUB builder.
-3. API client with fake transport and tests.
-4. First real call with a real account token: `auth/me` and `rentals`, save redacted fixtures, confirm the due-date field and that the UA is accepted.
-5. KOReader UI and event wiring; manual test on the Kindle via `scripts/deploy.sh`.
 
 ## Open questions
 
 - Login without copying tokens from DevTools.
 - Whether the API has a waitlist/queue endpoint.
-- Exact `rentals` response shape.
-- KOReader version on the device.
+- Exact `rentals` response shape (due-date field name).
 - Read the platform's terms of use (behind login) before the first public release.
