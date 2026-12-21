@@ -41,39 +41,20 @@ What we do differently: books are deleted when the loan ends, strict request bud
    - Store the due date locally at download time. Expiry is checked without network: on KOReader start, on resume, **before a book opens** (an expired book must never open), and via a local timer while KOReader is running. Changing the Kindle clock is an accepted loophole.
    - With Wi-Fi, a rental no longer active on the server (returned on the website) also triggers deletion.
    - No early return: the platform only accepts a return at the end of the term, so the book is removed when the loan expires (or is gone from the server).
-5. **Progress survives deletion**: before deleting, archive the book's KOReader metadata (progress, highlights, notes) keyed by book id; restore it when the same book is borrowed again, before opening. Respect the user's sidecar location setting (doc / dir / hash); verify the right `DocSettings` API in KOReader's source. Remove the dead entry from reading history.
-6. **Deterministic EPUB**: same input manifest → byte-identical EPUB (fixed entry order, fixed timestamps, `mimetype` stored first). Keeps annotation positions valid and keeps KOReader statistics (keyed by partial MD5) attached to the same book. Verify `ffi/archiver` can set mtimes; otherwise write the zip another way.
+5. **Progress survives deletion**: before deleting, archive the book's KOReader metadata (progress, highlights, notes) keyed by book id; restore it when the same book is borrowed again, before opening. Respect the user's sidecar location setting (doc / dir / hash). Remove the dead entry from reading history.
+6. **Deterministic EPUB**: same input manifest → byte-identical EPUB (fixed entry order, fixed timestamps, `mimetype` stored first). Keeps annotation positions valid and keeps KOReader statistics (keyed by partial MD5) attached to the same book.
 7. **User notices**: warn N days before expiry (default 3) on start/resume. On removal: explain why, show where she stopped (chapter / %), offer to borrow again (or join the queue if the API supports it; the original has no queue endpoint).
 8. **Disclaimer** in README and on first run: independent and unofficial, no link to MEC; made for personal reading of the user's own loans (protected on the device, no export, removed at the end); do not frame it by what it is not (no "not a piracy tool" wording); each user uses their own account at their own risk; MEC may block access at any time.
 9. **Token safety**: never log tokens, headers or URLs carrying secrets. Store tokens in plugin settings; import them from a `mecbook_tokens.lua` file in `koreader/settings/` like the original (then delete or blank the file). Ship only a `.sample` file; gitignore the real one.
 
 ## Architecture
 
-Pure Lua core, thin KOReader shell:
-
-- `api/` HTTP client with an injected transport (real one wraps `socket.http`; tests use a fake). Handles UA, auth header, refresh-on-401, 403-stop, backoff.
-- `loans/` loan manager: state of the current loan, due-date logic, expiry decisions, sync with server state. Takes a clock and a filesystem adapter as dependencies.
-- `epub/` manifest → EPUB builder, deterministic.
-- `storage/` hidden cache paths, metadata archive/restore.
-- `ui/` KOReader widgets, menus and event handlers (`onResume`, reader-ready hook, timers). No business logic here.
-- `main.lua` wires everything.
-
-## Repository layout
-
-```
-mecbook.koplugin/   # the shippable plugin folder (_meta.lua, main.lua, modules)
-spec/               # busted tests + fixtures (redacted real responses)
-scripts/deploy.sh   # copies mecbook.koplugin/ to $KINDLE_ROOT/koreader/plugins/
-.luacheckrc
-README.md  LICENSE  .gitignore
-```
-
-`_meta.lua`: `name = "mecbook"`, `fullname = "MECBook"`, description in pt-BR.
+Pure Lua core, thin KOReader shell. Business logic lives in modules that take their I/O as injected dependencies (HTTP transport, clock, filesystem), so the specs run without KOReader or the network. KOReader widgets, menus and event handlers stay in `ui/`, with no business logic; `main.lua` wires everything. The HTTP client in `api/` owns the User-Agent, auth header, refresh-on-401, 403-stop and backoff.
 
 ## Testing
 
 - busted for unit tests, luacheck for lint. Run both after every change.
-- Fixtures for every API shape; never hit the real API in tests.
+- Fixtures for every API shape, from real responses with tokens and personal data redacted; never hit the real API in tests.
 - Priority test targets: expiry decisions (boundaries, timezone, clock), sync with server state, 401 refresh / 403 stop / backoff, deterministic EPUB (build twice, compare bytes), metadata archive/restore.
 
 ## Open questions
