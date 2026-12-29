@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds dist/mecbook.koplugin-v<version>.zip with mecbook.koplugin/ at the zip root.
 
-Usage: package.py [tag]   (when a tag is given, it must match VERSION in main.lua)
+Usage: package.py [tag]   (when a tag is given, it must match version in _meta.lua)
 """
 import re
 import sys
@@ -10,10 +10,10 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 plugin = root / "mecbook.koplugin"
-version = re.search(r'local VERSION = "([^"]+)"', (plugin / "main.lua").read_text(encoding="utf-8")).group(1)
+version = re.search(r'\bversion = "([^"]+)"', (plugin / "_meta.lua").read_text(encoding="utf-8")).group(1)
 
 if len(sys.argv) > 1 and sys.argv[1].lstrip("v") != version:
-    sys.exit("tag %s does not match VERSION %s in main.lua" % (sys.argv[1], version))
+    sys.exit("tag %s does not match version %s in _meta.lua" % (sys.argv[1], version))
 
 out = root / "dist" / ("mecbook.koplugin-v%s.zip" % version)
 out.parent.mkdir(exist_ok=True)

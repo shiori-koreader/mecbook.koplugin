@@ -45,7 +45,6 @@ local function reader_ui()
     return require("apps/reader/readerui")
 end
 
-local VERSION = "1.1.0"
 local TOKEN_FILE = "mecbook_tokens.lua"
 
 local DISCLAIMER = _([[O MECBook é um projeto independente e não oficial, sem vínculo com o MEC nem com o MEC Livros.
@@ -181,8 +180,9 @@ end
 
 local shared
 
-local function build_shared()
+local function build_shared(plugin_path)
     local s = {}
+    s.version = dofile(plugin_path .. "/_meta.lua").version
     s.paths = Paths.new(DataStorage:getDataDir())
     util.makePath(s.paths.archive_dir)
     s.settings = LuaSettings:open(DataStorage:getSettingsDir() .. "/mecbook_settings.lua")
@@ -191,7 +191,7 @@ local function build_shared()
         transport = transport,
         json = JSON,
         sleep = ffiutil.sleep,
-        version = VERSION,
+        version = s.version,
         token = s.settings:readSetting("token"),
         refresh_token = s.settings:readSetting("refresh_token"),
         on_tokens = function(token, refresh)
@@ -266,7 +266,7 @@ local Mecbook = WidgetContainer:extend{
 function Mecbook:init()
     if not shared then
         local ok, err = pcall(function()
-            local built = build_shared()
+            local built = build_shared(self.path)
             shared = built
             install_guard()
         end)
@@ -501,7 +501,7 @@ function Mecbook:importTokensAndShow()
 end
 
 function Mecbook:showAbout()
-    UIManager:show(InfoMessage:new{ text = T(_("MECBook v%1\n\n%2"), VERSION, DISCLAIMER) })
+    UIManager:show(InfoMessage:new{ text = T(_("MECBook v%1\n\n%2"), shared.version, DISCLAIMER) })
 end
 
 function Mecbook:showHome()

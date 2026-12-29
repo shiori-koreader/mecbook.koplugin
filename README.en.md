@@ -109,8 +109,8 @@ Business logic lives in pure Lua modules with injected clock, filesystem and tra
 
 ## Releasing
 
-1. Bump `VERSION` in `mecbook.koplugin/main.lua`.
-2. `git tag vX.Y.Z && git push --tags`. A tag containing `-` (for example `v1.1.0-rc1`) is published as a pre-release.
+1. Bump `version` in `mecbook.koplugin/_meta.lua`.
+2. `git tag vX.Y.Z && git push --tags`. There are no `-rc` or `-beta` versions: to test, install on the Kindle with `scripts/deploy.sh`.
 3. The Release workflow runs luacheck and busted, builds the zip with `scripts/package.py` and attaches it to a GitHub release. Release notes are bilingual (pt-BR and English), from `.github/release-notes.md`.
 
 ## License
