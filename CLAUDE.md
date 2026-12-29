@@ -62,4 +62,3 @@ Pure Lua core, thin KOReader shell. Business logic lives in modules that take th
 - Login without copying tokens from DevTools.
 - Whether the API has a waitlist/queue endpoint.
 - Exact `rentals` response shape (due-date field name).
-- Read the platform's terms of use (behind login) before the first public release.
