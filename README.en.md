@@ -109,7 +109,7 @@ Business logic lives in pure Lua modules with injected clock, filesystem and tra
 
 ## Releasing
 
-1. Bump `version` in `mecbook.koplugin/_meta.lua` and write the changes in `.github/release-notes.md`, in both languages, under the sections that apply: ✨ New Features, ⚙️ Changes, 🚀 Improvements, 🧩 Fixes, 🧹 Removals and 🔧 Under the hood.
+1. Bump `version` in `mecbook.koplugin/_meta.lua` and write the changes in `.github/release-notes.md`, in both languages, under the sections that apply: ✨ New Features, ⚙️ Changes, 🚀 Improvements, 🧩 Fixes, 🧹 Removals and 🔧 Under the hood. In a patch release (`vX.Y.Z` with `Z` above 0), repeat below them the notes of the earlier ones down to `vX.Y.0`, each under "And in vX.Y.Z".
 2. `git tag vX.Y.Z && git push --tags`. There are no `-rc` or `-beta` versions: to test, install on the Kindle with `scripts/deploy.sh`.
 3. The Release workflow runs luacheck and busted, builds the zip with `scripts/package.py` and attaches it to a GitHub release. Release notes are bilingual (pt-BR and English), from `.github/release-notes.md`.
 
